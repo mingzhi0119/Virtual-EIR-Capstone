@@ -1,14 +1,22 @@
-# Documentation index
+# Virtual EIR documentation | 15 December 2026
+
+- [Handoff and release notes](PROJECT_HANDOFF.md) and [founder walkthrough](USER_GUIDE.md)
+- [Local installation](LOCAL_RUN.md), [API configuration](OPENAI_DEMO.md) and [deployment and maintenance](VERCEL_DEMO.md)
+- [Architecture](ARCHITECTURE.md), [interview coverage](EIR_INTERVIEW.md), [test results](TEST_REPORT.md) and [limits and feedback](KNOWN_LIMITATIONS.md)
+
+## Historical evidence and project references
+
+Dated reports, assignments and recordings below describe their own milestones. Use the guides above for this delivery.
 
 November 16: [Friday readiness](../deliverables/2026-11-16/Friday-Readiness.md) and [presentation walkthrough](../deliverables/2026-11-16/Friday-Demo-Guide.md) cover current fixes, checks, release status and honest Q&A boundaries for the planned November 20 Ain demonstration.
 
 Week 8: [integrated evaluation report](../deliverables/2026-11-05/Week8/Week8-Report.md), [recording guide](../deliverables/2026-11-05/Week8/Demo-Guide.md) and [fresh Persona findings](../deliverables/2026-11-05/Week8/Persona-Review.md). Technical completion and independent coaching approval are tracked separately.
 
-Latest review: [November 5 pre-launch quality checks](../deliverables/2026-11-05/Release-Readiness.md), including fixes, 168 passing tests and the protected-fictional-pilot release boundary.
+Earlier review: [November 5 pre-launch quality checks](../deliverables/2026-11-05/Release-Readiness.md), including fixes, 168 passing tests and the protected-fictional-pilot release boundary.
 
 Updated November 5, 2026. Start with the [pre-Week-8 implementation and verification report](../deliverables/2026-11-05/Pre-Week8-Implementation.md). Plans, implemented features, recorded outputs and expert acceptance decisions are different evidence types.
 
-## Current English guides
+## Reference material
 
 | Guide | Purpose |
 | --- | --- |

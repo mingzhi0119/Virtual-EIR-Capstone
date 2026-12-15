@@ -1,57 +1,46 @@
-# OpenAI demo setup
+# Local OpenAI setup
 
-The EIR backend now supports the official OpenAI Responses API for both coaching and plan generation. The browser and SQLite records remain on this machine. Requests send the selected fictional profile, approved planning context and conversation to OpenAI. The API key stays in the backend.
+Use this route without a local GPU or Ollama. For local inference without API charges, see [GOAT and Ollama](LOCAL_RUN.md). The [hosted installation](VERCEL_DEMO.md) uses separate settings.
 
-## Private configuration
+## Prepare a fresh checkout
 
-On Mingzhi's machine the supplied key was imported once from root `Team3_API.txt` into root `.env.local`. Both files are ignored by Git. The runtime reads `.env.local`, not the original text file. For a replacement key, edit `.env.local` privately and restart the server. Do not put the key in a browser, prompt, screenshot, command argument, or shared document.
-
-The private file has these three settings, with the real key supplied locally:
-
-```dotenv
-OPENAI_API_KEY=YOUR_PRIVATE_KEY
-EIR_OPENAI_MODEL=gpt-5.6-luna
-EIR_OPENAI_MODELS=gpt-5.6-luna,gpt-5.6-terra,gpt-5.6-sol,gpt-4.1-mini
-```
-
-The local config parser accepts only these three names and does not execute shell expressions. The launcher explicitly selects this file and clears any unrelated inherited key for its child process. Other EIR launches keep the default GOAT provider unless explicitly configured.
-
-## Start the prepared recording
-
-From the repository root:
+Use Windows PowerShell, Git, Python 3.14 and Node.js 24 with npm. From the cloned repository root run these commands once. Skip the first four commands if the local launcher already installed the dependencies.
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-role1-demo.ps1 -Provider openai -Scene ready
+py -3.14 -m venv apps/goat/.venv
+apps/goat/.venv/Scripts/python.exe -m pip install -r apps/goat/requirements-ci.txt
+npm.cmd ci --prefix apps/goat/frontend
+node scripts/build-eir-ui.mjs
+if (!(Test-Path .env.local)) { Copy-Item .env.example .env.local }
 ```
 
-Open **http://127.0.0.1:62609**. Select **Campus Dinner Discovery (fictional)**. The model selector defaults to **GPT-5.6 Luna**, with Terra, Sol and GPT-4.1 mini available. The original ready checkpoint contains a saved GPT-4.1 mini consultation and confirmed Engineer/Business profile, before any goal is approved; selecting another model affects new calls only. Follow the [recording script](../deliverables/2026-10-22/Recording-Script.md).
+## Configure an operator-owned key
 
-This mode does not require Ollama, GOAT inference, a local GPU, or the shared EIR server on 62607. It requires an internet connection, a usable API key with model access/quota, and the already-installed Python/frontend runtime. API requests incur usage charges. A model-list check proves authentication/access; only generation proves the whole inference path.
+1. Sign in to the [OpenAI API platform](https://platform.openai.com/api-keys). Select the intended project and confirm API billing, model access and a spending policy with its owner. On the project's API keys page choose **Create new secret key**. See [project management](https://help.openai.com/en/articles/9186755-managing-projects-in-the-api-platform).
+2. Store the key privately. Edit the ignored root file `.env.local` in a local editor. Fill in `OPENAI_API_KEY`. Set `EIR_OPENAI_MODEL` to a Responses-compatible model available to your project and `EIR_OPENAI_MODELS` to a comma-separated list of approved IDs. Start with only the default. The example ID is illustrative. Each model must support the required response formats and be accessible. Local startup reads model details via GET and generation uses POST to the Responses API.
+3. Use one unquoted value per line. The parser rejects duplicate or unknown names. The demo launcher selects this file explicitly and clears inherited API credentials. Keep keys out of frontend code, command arguments, prompts, screenshots and deliverables. Revoke an exposed credential, review usage and configure a replacement.
+4. Use only fictional data. The app saves records locally in SQLite but sends selected context, conversation turns and generation inputs to OpenAI. API usage may incur charges.
 
-Every start creates a new take from a checkpoint. OpenAI checkpoints are in `var/role1-demo/snapshots-openai/`; local-model checkpoints remain in `var/role1-demo/snapshots/`. Existing takes are retained. Reusing a checkpoint displays saved replies; generating a plan or sending a new message makes a real API request.
-
-```powershell
-# Recover a segment, then reload the page:
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-role1-demo.ps1 -Provider openai -Scene progress
-# Stop the dedicated recording instance; retain all records:
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-role1-demo.ps1 -Stop
-```
-
-Available scenes: ready, draft, approved, progress, followup and final. Change the model in the private config, or pass `-Model MODEL_ID`, then rebuild the rehearsal before claiming that model passed. A different model may have different output-format or token-budget requirements.
-
-To apply new private model settings while retaining the current take's saved records, run `powershell -File scripts/start-role1-demo.ps1 -Resume -Port 62609`, then refresh the browser. This does not replace the take with a checkpoint. With the October 19 model upgrade, Luna, Terra and Sol each completed a real consultation and strict-schema plan generation using medium reasoning; older recording checkpoints retain their original output provenance.
-
-## Rebuild and verify
-
-The rehearsal makes three real generation requests and writes fictional records to a new isolated take. It refuses an existing nonempty take.
+## First use
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-role1-demo.ps1 -Provider openai -Scene empty
-node scripts/prepare-role1-demo.mjs
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-role1-demo.ps1 -Provider openai -Scene ready
 ```
 
-For a fresh machine, install the project Python dependencies into `apps/goat/.venv`, run `npm ci` in `apps/goat/frontend`, and run `node scripts/build-eir-ui.mjs` from the root. The key and scene databases are private local files and are not delivered by Git. Preparing an empty scene and running the rehearsal creates that machine's checkpoints.
+Open [Virtual EIR](http://127.0.0.1:62609), create a fictional venture and send a short question. Verify a reply, then generate a draft plan and review it before approval. A successful model lookup alone does not demonstrate generation. SQLite initializes automatically. See `var/role1-demo/takes/` for the isolated database and server logs.
+
+**Use -Resume to continue with the same data.** Starting another empty scene creates a separate database and updates the latest take reference. Run each command when needed.
+
+```powershell
+# Stop the server while keeping the take
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-role1-demo.ps1 -Stop
+# Restart the latest take, including after changing settings
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-role1-demo.ps1 -Resume
+```
+
+## Optional recording checkpoints
+
+Prepared scenes are absent from a new checkout. For the historical recording procedure, start a **new empty** OpenAI scene and run `node scripts/prepare-role1-demo.mjs` from the root. This rehearsal makes paid requests and writes snapshots under `var/role1-demo/snapshots-openai/`. Preserve existing snapshots first. Only after successful preparation can you use `-Provider openai -Scene ready` in place of the empty scene. See the [original recording script](../deliverables/2026-10-22/Recording-Script.md).
 
 ## Failures and data handling
 

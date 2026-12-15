@@ -1,6 +1,35 @@
 # Architecture and extension boundaries
 
-Updated November 5, 2026. This describes the implemented local prototype, not a proposed multi-agent production system.
+Updated December 15, 2026. The local and hosted editions share the FastAPI routes, browser interface and venture records contract. They use different inference and storage adapters.
+
+## Founder interview
+
+`eir/interview.py` defines the 15 topics, 48 questions, answer validation, coaching excerpt and report renderer. `eir/web/interview.js` presents the guide and submits changes through `eir/feature_routes.py`. An edit affects only the submitted fields. A null answer clears that field. Workspace revisions preserve earlier states. A report reads a specific saved revision and renders text without a model request. An interview coaching request uses chat and can consume model quota. The coach sees a bounded selection of context, so the full saved report is the reference for review. See [interview behavior](EIR_INTERVIEW.md).
+
+## Internal HTTP interfaces
+
+Requests and responses use JSON. These same-origin routes serve the interface. For exact fields consult `eir/models.py`, `eir/feature_models.py`, `eir/interview.py` and `eir/lab_models.py`.
+
+| Resource | Methods and purpose |
+| --- | --- |
+| `/api/health`, `/api/models`, `/api/interview-guide` | GET service status, model choices and guide, respectively |
+| `/api/ventures` and `/api/ventures/{venture_id}` | GET list or detail, POST to create, PUT to update a profile |
+| `/api/ventures/{venture_id}/sessions` | GET list, POST to start, GET `/{session_id}` to read, POST `/{session_id}/chat` for a reply |
+| `/api/ventures/{venture_id}/workspace` | GET current state and revision. All following paths are relative to this workspace |
+| `/interview` and `/interview/report?revision=N` | PUT answer changes with expected revision, GET saved report at revision N |
+| `/draft`, `/approve`, `/reject` | POST draft generation, PUT draft edits, POST explicit decisions |
+| `/tasks/{task_id}`, `/goal`, `/evidence`, `/reviews`, `/checkins` | POST progress, goal updates, observations, reviews or check-ins |
+| `/artifacts`, `/artifacts/generate`, `/artifacts/confirm`, `/brief/preview` | POST manual draft, AI draft, confirmation or brief preview |
+
+On a revision conflict reload and compare the saved record before reapplying edits. For validation errors inspect the response detail and correct the input. After a timeout check saved state before retrying paid generation.
+
+## Hosted storage and trade-offs
+
+`hosting/main.py` supplies `PostgresStore` and `HostedOpenAI`. The shared schema has `ventures` and `revisions` for profiles, `sessions` for conversations, and `workspaces` and `workspace_revisions` for the current venture workspace and its snapshots. The PostgreSQL adapter translates the small SQL subset and serializes revision checks with a transaction advisory lock. This keeps local and hosted behavior aligned but limits write throughput. JSON snapshots simplify history while increasing storage and making broad analytics harder. Test old snapshots before changing fields.
+
+`eir/hosted.py` adds a shared `demo_calls` ledger and checks the configured hosts and origins. Access control relies on deployment protection. Anyone admitted shares the same venture list and can edit its records. Do not use real founder data. See [operations and recovery](VERCEL_DEMO.md).
+
+## Learning tools
 
 `eir/lab_models.py`, `eir/labs.py` and `eir/web/labs.js` add typed experiment, decision, pitch and step-review artifacts inside the existing revisioned workspace JSON. Artifacts have separate contracts, draft confirmation and immutable revisions. Models generate advice fields; task IDs, original hypotheses, costs, original pitches and execution state remain server-held. Unknown optional task metadata defaults safely, and empty metadata is omitted from plan fingerprints to preserve pre-upgrade drafts. The Mentor Brief is a compact deterministic projection with reviewed Markdown download. Hosted call limits cover artifact generation. See the [acceptance report](../deliverables/2026-11-05/Pre-Week8-Implementation.md).
 

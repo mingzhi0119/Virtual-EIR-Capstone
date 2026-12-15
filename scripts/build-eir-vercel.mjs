@@ -16,6 +16,8 @@ if (process.env.VERCEL === '1') {
 }
 execFileSync(process.execPath, [path.join(root, 'scripts/build-eir-hosted.mjs')], { cwd: root, stdio: 'inherit' })
 const manifest = JSON.parse(await readFile(path.join(root, 'var/eir-hosted-proof/bundle.json'), 'utf8'))
+assert.ok(manifest.files.includes('eir/interview.py'))
+assert.ok(manifest.files.includes('eir/web/interview.js'))
 assert.equal(manifest.credentials, false)
 assert.equal(manifest.localDatabases, false)
 assert.ok(manifest.files.includes('eir/web/generated/appearance.js'))

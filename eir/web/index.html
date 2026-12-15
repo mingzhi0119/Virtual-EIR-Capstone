@@ -22,7 +22,7 @@
   <main class="chat-shell">
     <header class="topbar"><div><h1 id="chat-title">Virtual EIR</h1><span class="topbar-caption">Ain Center · Venture coaching</span></div><div class="topbar-actions"><button id="open-profile" class="secondary"><span data-icon="profile"></span>Venture profile<span id="draft-dot" hidden> · Unsaved</span></button><button id="open-appearance" class="icon-button" aria-label="Appearance" title="Appearance"><span data-icon="settings"></span></button></div></header>
     <div id="context-strip" class="context-strip"><span data-icon="memory"></span><span id="context-summary">Your confirmed venture context carries into every new session.</span></div>
-    <div id="workspace-strip" class="workspace-strip" aria-label="Goal and task progress"><div><span class="eyebrow">GOAL &amp; PLAN</span><span id="workspace-summary">Choose a venture to define your next step.</span></div><button id="open-workspace" class="secondary" disabled>Goal &amp; Plan<span id="workspace-draft-dot" hidden> · Unsaved</span></button></div>
+    <div id="workspace-strip" class="workspace-strip" aria-label="Goal and task progress"><div><span class="eyebrow">GOAL &amp; PLAN</span><span id="workspace-summary">Choose a venture to define your next step.</span></div><button id="open-interview" class="secondary" disabled>Founder interview</button><button id="open-workspace" class="secondary" disabled>Goal &amp; Plan<span id="workspace-draft-dot" hidden> · Unsaved</span></button></div>
     <div id="conversation" class="conversation">
       <div id="welcome" class="welcome"><span class="welcome-mark" data-icon="goat"></span><h2>Build your venture.<br>Test what matters.</h2><p>Understand your customers, choose your next move, and turn what you learn into a stronger business.</p><p class="welcome-detail">A fictional campus dinner venture is ready to explore.</p><div class="starter-prompts"><button id="initial" class="starter">Start the first consultation<span>Two useful questions and a test for this week</span></button><button id="followtext" class="starter">Review saved interview results<span>A new session with the same project context</span></button></div></div>
       <div id="transcript" class="transcript" aria-live="polite" aria-label="Conversation"></div>
@@ -52,6 +52,10 @@
   <div class="workspace-header"><div class="dialog-heading"><div><span class="eyebrow">TURN INSIGHT INTO ACTION</span><h2 id="workspace-heading">Goal &amp; Plan</h2></div><button id="close-workspace" class="icon-button" aria-label="Close Goal and Plan">×</button></div>
   <div id="workspace-status" class="hint" role="status" aria-live="polite">Choose a venture to begin.</div></div>
   <p class="dialog-intro">Set a business learning goal, plan a small test, and review what the evidence means for your next decision.</p>
+  <details class="workspace-section" id="interview-panel">
+    <summary>Founder interview <span id="interview-count"></span></summary>
+    <div id="interview-body"></div>
+  </details>
   <section class="workspace-section" aria-labelledby="workspace-goal-heading"><h3 id="workspace-goal-heading">1 · Define your goal</h3><div class="profile-fields">
     <label>Objective<textarea id="workspace-objective" rows="2" maxlength="1000" placeholder="What do you want to learn or accomplish?"></textarea></label>
     <label>Success criteria · one per line<textarea id="workspace-criteria" rows="3" maxlength="4000" placeholder="What observable result would meet this goal?"></textarea></label>

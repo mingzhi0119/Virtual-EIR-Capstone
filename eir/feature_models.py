@@ -14,6 +14,7 @@ from pydantic import (
 )
 
 from eir.models import StrictModel
+from eir.interview import Answer
 from eir.lab_models import ArtifactRecord
 
 Count = Annotated[int, Field(strict=True, ge=0, le=10000)]
@@ -252,6 +253,7 @@ class Workspace(StrictModel):
     evidence: list[EvidenceRecord] = Field(default_factory=list)
     reviews: list[GoalReview] = Field(default_factory=list)
     checkins: list[CheckInRecord] = Field(default_factory=list)
+    interview: dict[str, Answer] = Field(default_factory=dict)
     artifacts: list[ArtifactRecord] = Field(default_factory=list)
 
 

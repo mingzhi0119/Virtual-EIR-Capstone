@@ -40,6 +40,7 @@ try {
     ['/assets/style.css', ['style.css', 'text/css']],
     ['/assets/generated/appearance.css', ['generated/appearance.css', 'text/css']],
     ['/assets/workspace.js', ['workspace.js', 'text/javascript']],
+    ['/assets/interview.js', ['interview.js', 'text/javascript']],
     ['/assets/reviews.js', ['reviews.js', 'text/javascript']],
     ['/assets/labs.js', ['labs.js', 'text/javascript']],
   ])

@@ -1,6 +1,9 @@
 # CI and local dev: runtime pins plus lint, tests, and audit tooling.
 -r requirements.txt
 
+# Keep TestClient's IPv6 host parsing consistent with the validated environment.
+starlette==1.7.0
+
 pytest==9.0.3
 pytest-cov==6.0.0
 import-linter==2.1

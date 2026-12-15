@@ -1,8 +1,8 @@
 # Local setup and verification
 
-Updated November 5, 2026. Run commands from the repository root. Older dated archives describe earlier snapshots, not today's feature acceptance.
+Updated December 15, 2026. Run commands from the repository root. Older dated archives describe earlier snapshots, not today's feature acceptance.
 
-For the optional official OpenAI recording mode, follow [OpenAI demo setup](OPENAI_DEMO.md). That mode uses the existing runtime without starting GOAT/Ollama. The local-model instructions below remain the default.
+For the optional local OpenAI mode without Ollama, follow [OpenAI demo setup](OPENAI_DEMO.md). That mode uses the existing runtime without starting GOAT/Ollama. The local-model instructions below remain the default.
 
 ## Prerequisites
 
@@ -46,6 +46,16 @@ Add `-Service eir` to stop only EIR. Scripts identify this checkout's processes;
 Stopping preserves data and does not stop Ollama. Backend/prompt edits require restarting the relevant service, not just refreshing the browser. Startup sets the GOAT English prompt and disables sandbox/workbench features for this demo. English policy is not an infallible filter; historical Chinese conversations are not translated.
 
 The local launcher explicitly selects GOAT/Ollama and browser port 62607, even after an isolated or OpenAI rehearsal in the same terminal. Its service settings are scoped to child processes and the caller's settings are restored on success or failure. It requires at least one installed Ollama model, checks the browser's origin and verifies local model discovery before reporting success. If an existing service advertises a different provider, stop this checkout's services and restart; an occupied unrelated port is never stopped. Model discovery still requires a fictional generation check before presenting.
+
+## Troubleshoot the first launch
+
+The default launcher requires no API key or environment file. Startup initializes SQLite tables automatically.
+
+- If Python is missing, check `py -3.14 --version`. If the launcher cannot discover an installed Python 3.14, use that interpreter's full path in PowerShell to run `-m venv apps/goat/.venv` from the root before retrying `-Install`. Verify `node --version` and `npm.cmd --version` and check any dependency download errors.
+- If no models appear, confirm Ollama is running, check `ollama list` and install a model appropriate to the available memory using Ollama. Restart the launcher after model installation.
+- If styles are missing, run `node scripts/build-eir-ui.mjs` after installing frontend dependencies, then reload. If the browser cannot reach the app, use the exact loopback URL and inspect the service logs above.
+- Check `Invoke-RestMethod http://127.0.0.1:62607/api/health` for status and `Invoke-RestMethod http://127.0.0.1:62607/api/models` for discovery. Confirm generation with a fictional prompt.
+- Save a partial Founder interview, refresh the page and confirm the answer is still present. A saved answer can be reviewed without a model call.
 
 ## Demonstrate the foundation
 
