@@ -1,7 +1,7 @@
 """Exercise the evidence-to-achievement and weekly-review workflows on real storage."""
 
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date, timedelta
+from datetime import datetime, timedelta, timezone
 import json
 
 from fastapi.testclient import TestClient
@@ -22,7 +22,7 @@ def add_evidence(client, base, workspace, **changes):
             "expected_revision": workspace["revision"],
             "observation": "Two students reported price mattered more than speed.",
             "source": "Fictional interview notes, participants A and B",
-            "observed_on": date.today().isoformat(),
+            "observed_on": datetime.now(timezone.utc).date().isoformat(),
             "sample_size": 2,
             "limitation": "Convenience sample, founder-reported; cannot establish market demand.",
             **changes,
@@ -52,7 +52,7 @@ def review(client, base, workspace, **changes):
 
 
 def checkin(client, base, workspace, **changes):
-    today = date.today()
+    today = datetime.now(timezone.utc).date()
     return client.post(
         base + "/checkins",
         json={
@@ -328,9 +328,17 @@ def test_checkin_snapshots_persist_and_feed_new_sessions_without_changing_counts
 @pytest.mark.parametrize(
     "changes",
     [
-        {"period_end": (date.today() + timedelta(days=1)).isoformat()},
-        {"period_start": (date.today() + timedelta(days=1)).isoformat()},
-        {"next_review_on": date.today().isoformat()},
+        {
+            "period_end": (
+                datetime.now(timezone.utc).date() + timedelta(days=1)
+            ).isoformat()
+        },
+        {
+            "period_start": (
+                datetime.now(timezone.utc).date() + timedelta(days=1)
+            ).isoformat()
+        },
+        {"next_review_on": datetime.now(timezone.utc).date().isoformat()},
         {"results": " "},
         {"learnings": " "},
         {"next_priorities": []},
@@ -406,7 +414,11 @@ def test_supported_review_cannot_close_while_tasks_remain(env):
 @pytest.mark.parametrize(
     "changes",
     [
-        {"observed_on": (date.today() + timedelta(days=1)).isoformat()},
+        {
+            "observed_on": (
+                datetime.now(timezone.utc).date() + timedelta(days=1)
+            ).isoformat()
+        },
         {"source": " "},
         {"observation": " "},
         {"limitation": " "},

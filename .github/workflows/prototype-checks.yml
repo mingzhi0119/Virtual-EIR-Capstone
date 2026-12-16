@@ -66,7 +66,7 @@ jobs:
 
   capstone-release:
     needs: prototype
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[ain-final-20261215]')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[ain-final-20261215-r1]')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -75,6 +75,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v1.0.0-capstone-final --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+          gh release create v1.0.1-capstone-final --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "Virtual EIR | Ain Capstone final delivery" \
-            --notes "Team 3 - December 15, 2026. Includes the 48-question founder interview, saved follow-ups, report export, hosted bundle fixes and operator guides. Use fictional data only. See https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/docs/PROJECT_HANDOFF.md for setup, evidence and limitations."
+            --notes "Team 3 - December 15, 2026. Aligns date-sensitive tests with UTC. Includes the 48-question founder interview, saved follow-ups, report export, hosted bundle fixes and operator guides. Use fictional data only. See https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/docs/PROJECT_HANDOFF.md for setup, evidence and limitations."

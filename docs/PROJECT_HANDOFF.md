@@ -8,9 +8,11 @@ Team 3 · Dachen Qu, Precious Makumwaza, Julian Moyo and Mingzhi Hu
 
 A founder often has to reconstruct the last conversation before a mentor can help. Virtual EIR retains the approved plan, completed activities, evidence and open questions across sessions. A founder can bring a short brief to an EIR and resume work afterward. The prototype supports supervised practice with fictional ventures. A human mentor remains responsible for evaluating the reasoning.
 
-The [public repository](https://github.com/mingzhi0119/Virtual-EIR-Capstone) contains the application, vendored GOAT platform, build scripts, tests and English guides. No invitation is needed to read or clone it. The accompanying Blackboard handoff PDF pins the exact Git commit for this delivery. In a Git checkout, run `git rev-parse HEAD` and compare the result with the PDF before testing. The [shared classroom demo](https://virtual-eir-demo.vercel.app) is an optional, separately administered service. Its page opened on December 15, but the existing view did not show the new interview. Use the pinned source to reproduce the delivery.
+The [public repository](https://github.com/mingzhi0119/Virtual-EIR-Capstone) contains the application, vendored GOAT platform, build scripts, tests and English guides. No invitation is needed to read or clone it. The [v1.0.1-capstone-final release](https://github.com/mingzhi0119/Virtual-EIR-Capstone/releases/tag/v1.0.1-capstone-final) identifies this delivery. The accompanying Blackboard handoff PDF pins the exact Git commit for this delivery. In a Git checkout, run `git rev-parse HEAD` and compare the result with the PDF before testing. The [shared classroom demo](https://virtual-eir-demo.vercel.app) is an optional, separately administered service. After the December 15 application deployment, the interview opened and the full report loaded in a read-only check. Use the pinned source to reproduce the delivery.
 
 ## Release notes and acceptance
+
+Version 1.0.1 aligns two date-sensitive review tests with the UTC calendar used by the service. It leaves the application behavior unchanged. The submission includes the presentation and source archive separately. Reproduction uses fictional cases and requires no external research dataset.
 
 The December version adds the guided founder interview, topic-level saves, follow-up coaching and a separate interview report. It also includes the browser and Python interview modules in the hosted build, checks the manifest and pins the tested Starlette version for local tests.
 
@@ -31,3 +33,7 @@ The local EIR suite passed 199 tests with one optional PostgreSQL check skipped.
 4. Before any real pilot, establish individual access, record isolation, consent, retention rules, provider review and backup ownership. The shared demo has no individual records boundary. No automatic Blackboard transfer, appointment booking or official Foundry decision is included.
 
 [Documentation index](README.md) · [Project entry point](../README.md)
+
+## AI assistance
+
+OpenAI. (2026, December 15). [ChatGPT (Codex)](https://chatgpt.com/). AI assisted with code review, fixes, testing, documentation and release preparation.
