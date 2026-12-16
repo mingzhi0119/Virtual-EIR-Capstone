@@ -84,6 +84,7 @@ class Session(StrictModel):
 
 
 class ChatInput(StrictModel):
+    mode: Literal["coaching", "interview"] = "coaching"
     message: str = Field(min_length=1, max_length=4000)
     model: str = Field(default="gemma4:26b", min_length=1, max_length=120)
 

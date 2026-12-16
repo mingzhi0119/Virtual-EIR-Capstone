@@ -39,3 +39,17 @@ dialog{border:1px solid var(--border-color);border-radius:18px;background:var(--
 /* Keep long learning workflows readable and their outcome visible. */
 #workspace-panel .workspace-header{position:sticky;top:-25px;z-index:3;background:var(--bg-chat);padding:12px 0;border-bottom:1px solid var(--border-color)}#workspace-status{max-height:5.5em;overflow:auto;margin-top:8px}#workspace-panel{scroll-padding-top:150px}#workspace-labs .lab-editor>label,#workspace-labs fieldset>label{margin-top:14px}#workspace-labs fieldset>label:not(:has(input[type=checkbox])){display:block}#workspace-panel [aria-invalid=true]{border-color:var(--sidebar-danger,#b91c1c)}#workspace-labs .lab-editor>.row{margin:18px 0}#workspace-panel summary{min-height:32px}#close-workspace{min-width:36px;min-height:36px}@media(max-width:600px){#workspace-panel .workspace-header{top:-18px}#workspace-labs input,#workspace-labs select,#workspace-labs textarea{font-size:16px}#workspace-status{font-size:12px}}
 #workspace-panel input[type=checkbox]{order:-1}
+#interview-panel{scroll-margin-top:110px}
+#interview-panel summary{font-size:15px;font-weight:600;cursor:pointer}
+#interview-count{font-size:12px;font-weight:400;color:var(--text-muted)}
+#interview-body progress{display:block;width:100%;height:8px;accent-color:var(--theme-accent)}
+#interview-body .memory-summary{overflow-wrap:anywhere;white-space:pre-wrap}
+#interview-body .row{flex-wrap:wrap;margin:10px 0}
+#interview-body .row select{width:auto;flex:1 1 155px}
+#interview-body label{display:grid;gap:8px;line-height:1.5}
+#interview-body textarea{width:100%;resize:vertical}
+#interview-body .hint{line-height:1.5}
+.interview-question{margin:16px 0;padding:14px;border-radius:12px;background:var(--bg-sidebar);border:1px solid var(--border-color)}
+.interview-question .hint{margin:4px 0 0}
+#interview-body .workspace-json{max-height:42vh}
+@media(max-width:720px){#workspace-strip{display:flex;flex-wrap:wrap;gap:6px}#workspace-strip>div{flex:1 0 100%}#workspace-strip button{flex:1;white-space:normal;padding:6px}}

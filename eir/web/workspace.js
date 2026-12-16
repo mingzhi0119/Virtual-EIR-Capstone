@@ -1,5 +1,6 @@
 // EIR-only UI. The host supplies its existing API, local model and shared run lock.
 import { initializeReviews } from './reviews.js'
+import { initializeInterview } from './interview.js'
 import { initializeLabs } from './labs.js'
 export function initializeWorkspace({ api, getVenture, getModel, requireSaved, onStatus, run }) {
   const $ = id => document.getElementById(id)
@@ -13,6 +14,7 @@ export function initializeWorkspace({ api, getVenture, getModel, requireSaved, o
   const proposed = () => sortedPlans().filter(p => p.status === 'draft' && p.version > (approved()?.version || 0)).at(-1)
   const reviews = initializeReviews({ getWorkspace: () => workspace, approved, node, field, input, textarea, button, ensureClean, mutate })
   const labs = initializeLabs({ getWorkspace: () => workspace, approved, getModel, node, field, input, textarea, button, ensureClean, mutate, api, getPath: suffix => path(suffix), setStatus: say })
+  const interview = initializeInterview({ getWorkspace: () => workspace, getVenture, node, field, textarea, button, ensureClean, mutate, api, path: suffix => path(suffix), dispatch, updateLocks })
   const form = () => ({ objective: $('workspace-objective').value.trim(), success_criteria: $('workspace-criteria').value.split('\n').map(s => s.trim()).filter(Boolean), constraints: $('workspace-constraints').value.trim() })
   const formText = () => JSON.stringify(form())
   const goalDirty = () => !!workspace && formText() !== formBaseline
@@ -20,7 +22,7 @@ export function initializeWorkspace({ api, getVenture, getModel, requireSaved, o
   const draftDirty = () => draftText() !== draftBaseline
   const taskValue = controls => ({ completed_count: controls.count.value === '' ? null : Number(controls.count.value), status: controls.status.value, blocker: controls.blocker.value, result: controls.result.value })
   const changedTasks = () => [...taskEditors].filter(([id, c]) => JSON.stringify(taskValue(c)) !== taskBaselines.get(id))
-  function hasDraft() { return !!workspace && (goalDirty() || draftDirty() || changedTasks().length > 0 || reviews.hasDraft() || labs.hasDraft()) }
+  function hasDraft() { return !!workspace && (goalDirty() || draftDirty() || changedTasks().length > 0 || reviews.hasDraft() || labs.hasDraft() || interview.hasDraft()) }
   function say(message, error = false) {
     $('workspace-status').textContent = message
     $('workspace-status').classList.toggle('error', error)
@@ -45,6 +47,7 @@ export function initializeWorkspace({ api, getVenture, getModel, requireSaved, o
   function ensureClean(except) {
     reviews.ensureClean(except)
     labs.ensureClean(except)
+    interview.ensureClean(except)
     if (except !== 'goal' && goalDirty()) throw Error('Your goal edits need a new AI proposal. Generate it or discard local edits first.')
     if (except !== 'draft' && draftDirty()) throw Error('Confirm and save draft edits or discard them first.')
     if (changedTasks().some(([id]) => id !== except)) throw Error('Confirm each edited task report or discard local edits first.')
@@ -54,6 +57,7 @@ export function initializeWorkspace({ api, getVenture, getModel, requireSaved, o
     for (const element of panel.querySelectorAll('button,input,select,textarea')) element.disabled = locked || !workspace
     $('close-workspace').disabled = locked
     $('open-workspace').disabled = locked || !getVenture()
+    $('open-interview').disabled = locked || !workspace
     const state = workspace?.goal?.status
     $('workspace-pause').disabled ||= state !== 'active'
     $('workspace-resume').disabled ||= !['paused', 'achieved'].includes(state)
@@ -87,11 +91,13 @@ export function initializeWorkspace({ api, getVenture, getModel, requireSaved, o
       tasks: changedTasks().filter(([id]) => id !== confirmedTaskId).map(([id, controls]) => [id, Object.fromEntries(Object.entries(controls).map(([key, control]) => [key, control.value]))]),
       reviews: reviews.capture(confirmedReviewForm),
       labs: labs.capture(confirmedReviewForm),
+      interview: interview.capture(confirmedReviewForm),
     }
   }
   function restoreLocalEdits(edits) {
     reviews.restore(edits.reviews)
     labs.restore(edits.labs)
+    interview.restore(edits.interview)
     if (edits.goal) ['objective', 'criteria', 'constraints'].forEach((key, index) => { $(`workspace-${key}`).value = edits.goal[index] })
     if (edits.draft && edits.draft.planId === proposed()?.plan_id) {
       $('workspace-rationale').value = edits.draft.rationale; $('workspace-tasks-json').value = edits.draft.json
@@ -307,7 +313,7 @@ export function initializeWorkspace({ api, getVenture, getModel, requireSaved, o
     $('workspace-constraints').value = candidate?.constraints || ''
     $('workspace-goal-state').textContent = goal ? `Goal: ${goal.status}${goal.target_date ? ` · Target date: ${goal.target_date}` : ''}. No automatic achievement.` : 'No confirmed goal.'
     $('workspace-summary').textContent = contextSummary()
-    formBaseline = formText(); renderDraft(); draftBaseline = draftText(); renderTasks(); renderHistory(); reviews.render(); labs.render(); updateLocks()
+    formBaseline = formText(); renderDraft(); draftBaseline = draftText(); renderTasks(); renderHistory(); reviews.render(); labs.render(); interview.render(ventureId); updateLocks()
   }
   async function load(id, { preserveLocal = false } = {}) {
     if (hasDraft() && !preserveLocal) throw Error('You have unsaved Goal & Plan changes. Confirm or discard them before navigating or reloading.')
@@ -329,6 +335,7 @@ export function initializeWorkspace({ api, getVenture, getModel, requireSaved, o
     else {
       reviews.render()
       labs.render()
+      interview.render(ventureId)
       taskEditors.clear(); taskBaselines.clear(); formBaseline = ''; draftBaseline = ''
       for (const name of ['objective', 'criteria', 'constraints']) $(`workspace-${name}`).value = ''
       for (const name of ['draft', 'tasks', 'history-content']) $(`workspace-${name}`).replaceChildren()
@@ -364,7 +371,7 @@ export function initializeWorkspace({ api, getVenture, getModel, requireSaved, o
   $('workspace-refresh').onclick = () => dispatch(async () => { ensureClean(); await load(ventureId) })
   $('workspace-discard').onclick = () => {
     if (busy || running || !hasDraft()) return
-    if (window.confirm('Discard unsaved goal, draft and task report edits in this tab? Saved workspace history will remain.')) { render(); say('Local edits discarded. Reload saved workspace if someone else has updated this venture.') }
+    if (window.confirm('Discard all unsaved workspace edits, including interview answers, in this tab? Saved workspace history will remain.')) { render(); say('Local edits discarded. Reload saved workspace if someone else has updated this venture.') }
   }
   window.addEventListener('beforeunload', event => { if (hasDraft() || running) { event.preventDefault(); event.returnValue = '' } })
   updateLocks()

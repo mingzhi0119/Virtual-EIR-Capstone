@@ -16,7 +16,8 @@ from eir.feature_models import (
     CheckInInput,
 )
 from eir.feature_store import FeatureStore
-from eir.planning import Planner, WorkspaceInvalid
+from eir.planning import Planner, WorkspaceInvalid, event
+from eir.interview import GUIDE, InterviewEdit, transcript
 from eir.store import Store
 from eir.reviews import Reviews
 from eir.labs import LearningLab
@@ -43,6 +44,44 @@ def install_workspace_routes(app: FastAPI, store: Store, goat: ModelClient) -> N
     @router.get("")
     def read(venture_id: str) -> Workspace:
         return features.get(venture_id)
+
+    @app.get("/api/interview-guide")
+    def guide() -> dict:
+        return {
+            key: {"title": title, "questions": prompts}
+            for key, (title, prompts) in GUIDE.items()
+        }
+
+    @router.put("/interview")
+    def interview(venture_id: str, request: InterviewEdit) -> Workspace:
+        def change(workspace):
+            answers = workspace.interview
+            changed = []
+            for key, answer in request.changes.items():
+                if answers.get(key) == answer:
+                    continue
+                changed.append(key)
+                answers.pop(key, None)
+                if answer is not None:
+                    answers[key] = answer
+            if changed:
+                return event(
+                    "interview_updated",
+                    detail={"topic": request.topic, "fields": changed},
+                )
+            return None
+
+        return features.mutate(venture_id, request.expected_revision, change)
+
+    @router.get("/interview/report")
+    def interview_report(venture_id: str, revision: int) -> dict:
+        saved = features.require_revision(venture_id, revision)
+        return {
+            "revision": saved.revision,
+            "text": transcript(
+                saved.interview, store.get(venture_id).profile.name, revision
+            ),
+        }
 
     @router.post("/draft")
     async def draft(venture_id: str, request: DraftRequest) -> Workspace:

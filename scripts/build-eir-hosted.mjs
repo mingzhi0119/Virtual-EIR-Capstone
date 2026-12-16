@@ -8,8 +8,8 @@ import { fileURLToPath } from 'node:url'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const out = path.join(root, 'var/eir-hosted')
 execFileSync(process.execPath, [path.join(root, 'scripts/build-eir-ui.mjs')], { cwd: root, stdio: 'inherit' })
-const python = ['__init__', 'app', 'coaching', 'models', 'store', 'runtime', 'openai_client', 'personas', 'feature_models', 'feature_store', 'feature_routes', 'planning', 'reviews', 'lab_models', 'labs', 'postgres_store', 'hosted']
-const web = ['index.html', 'style.css', 'app.js', 'workspace.js', 'reviews.js', 'labs.js', 'generated/appearance.js', 'generated/appearance.css']
+const python = ['__init__', 'app', 'coaching', 'models', 'store', 'runtime', 'openai_client', 'personas', 'interview', 'feature_models', 'feature_store', 'feature_routes', 'planning', 'reviews', 'lab_models', 'labs', 'postgres_store', 'hosted']
+const web = ['index.html', 'style.css', 'app.js', 'interview.js', 'workspace.js', 'reviews.js', 'labs.js', 'generated/appearance.js', 'generated/appearance.css']
 const files = [
   ...python.map(name => [`eir/${name}.py`, `eir/${name}.py`]),
   ...web.map(name => [`eir/web/${name}`, `eir/web/${name}`]),

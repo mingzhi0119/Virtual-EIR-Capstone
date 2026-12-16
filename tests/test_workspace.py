@@ -122,6 +122,7 @@ def test_migration_restart_and_old_client_preserve(env):
         "reviews": [],
         "checkins": [],
         "artifacts": [],
+        "interview": {},
     }
     # Migration does not write an empty workspace or touch old profiles/sessions.
     with store.connect() as db:

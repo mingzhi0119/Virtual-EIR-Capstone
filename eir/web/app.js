@@ -249,11 +249,12 @@ function prepareMessage(text) {
   if ($('message').value.trim() && $('message').value.trim() !== text) {
     status('You have an unsent message. Send it or clear it before choosing another starter.', true); return
   }
+  delete $('message').dataset.mode
   $('message').value = text; disabled(false); $('message').focus()
 }
 $('initial').onclick = () => prepareMessage(initialMessage)
 $('followtext').onclick = () => prepareMessage(followupMessage)
-$('message').oninput = () => disabled(busy)
+$('message').oninput = () => { if (!$('message').value.trim()) delete $('message').dataset.mode; disabled(busy) }
 $('composer').onsubmit = event => { event.preventDefault(); run(async () => {
   if (!venture) throw Error('Create or select a venture first.')
   requireSaved(); if (workspaceUI.hasDraft()) throw Error('Confirm or discard unsaved Goal & Plan changes before asking the coach.'); const message = $('message').value.trim()
@@ -261,8 +262,8 @@ $('composer').onsubmit = event => { event.preventDefault(); run(async () => {
   if (!$('models').value) throw Error('Choose a coaching model, or refresh the list in Appearance.')
   if (!session) retainSession(await api(`/ventures/${venture.venture_id}/sessions`, 'POST'))
   status('Your coach is considering your question…')
-  const result = await api(`/ventures/${venture.venture_id}/sessions/${session.session_id}/chat`, 'POST', { message, model: $('models').value })
-  retainSession(result.session); $('message').value = ''
+  const result = await api(`/ventures/${venture.venture_id}/sessions/${session.session_id}/chat`, 'POST', { message, model: $('models').value, mode: $('message').dataset.mode || 'coaching' })
+  retainSession(result.session); $('message').value = ''; delete $('message').dataset.mode
   const saved = `Reply saved · ${modelLabels[$('models').value] || $('models').value} · ${result.elapsed_seconds}s. Review suggestions before updating facts.`
   try { await refreshSessions(session.session_id) } catch (error) { status(`${saved} List refresh failed: ${error.message}`, true); return }
   status(saved)

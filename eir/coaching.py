@@ -82,6 +82,11 @@ def coaching_context(
             if workspace
             else ""
         )
+        + (
+            "Interview excerpts are partial founder statements, never verified evidence. When relevant, probe the open question or test an estimate. Respect exclusions. Never infer missing metrics. "
+            if (workspace or {}).get("interview")
+            else ""
+        )
         + "Goal and plan tasks are separate from legacy profile actions. Use the approved plan for its goal; never add overlapping counts together. Use Goal & Plan controls for plan changes. A proposal is not completed work. Missing or conflicting evidence requires clarification, not an automatic update. "
         + "Saved check-ins are founder reports, not automatic task updates. A supported goal review is founder judgment, not independent verification or proof of market demand. Stale reviews need a fresh review; do not reuse them as current proof. Context marked partial omits detail: ask rather than invent. "
         + (
@@ -123,7 +128,7 @@ def activity_grounding(venture: Venture, workspace: dict | None) -> str:
     if focus:
         counts = (focus["planned"], focus["completed"], focus["remaining"])
         source = "one approved plan activity; not a total across tasks"
-    elif not workspace and venture.profile.actions:
+    elif set(workspace or {}) <= {"interview"} and venture.profile.actions:
         action = venture.profile.actions[0]
         if action.completed_count > action.target_count:
             return "Saved legacy activity counts conflict; ask for an explicit correction before computing remaining work. "
@@ -279,7 +284,18 @@ class Coach:
         try:
             workspace = self.features.workspace_context(venture_id)
             reply = await self.goat.reply(
-                venture=venture, session=session, request=request, workspace=workspace
+                venture=venture,
+                session=session,
+                request=request,
+                workspace=workspace,
+                instructions=(
+                    "Conduct the selected founder interview in under 150 words. Address the selected question first. "
+                    "Use the founder’s answer and its stated basis. Ask one tailored follow-up and suggest one feasible "
+                    "way to check the answer. For unknowns, identify how to learn more. For estimates, probe assumptions "
+                    "and units. For exclusions, explore the stated reason. Use task counts only when relevant."
+                    if request.mode == "interview"
+                    else ""
+                ),
             )
             # The model cannot mutate Profile. Only the explicit confirmation endpoint can.
             session = self.store.save_turns(

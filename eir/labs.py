@@ -3,6 +3,7 @@
 import json
 from uuid import uuid4
 
+from eir.interview import overview
 from eir.lab_models import ArtifactRecord, ADVICE_MODELS
 from eir.models import ChatInput, Session
 from eir.planning import WorkspaceInvalid, current_plan, event
@@ -317,6 +318,14 @@ class LearningLab:
                 lines.append(
                     f"{len(plan.tasks) - 3} additional tasks in the workspace."
                 )
+        if workspace.interview:
+            review = overview(workspace.interview)
+            lines += [
+                "",
+                "## FOUNDER INTERVIEW (self-reported)",
+                review["counts"],
+                "Follow-up: " + review["next"],
+            ]
         lines += ["", "## OBSERVATIONS AND COUNTEREVIDENCE"]
         observations = active_evidence(workspace)
         for item in observations[-2:]:

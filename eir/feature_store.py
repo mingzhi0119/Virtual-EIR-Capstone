@@ -7,6 +7,7 @@ import sqlite3
 from collections.abc import Callable
 
 from eir.feature_models import Workspace, WorkspaceEvent
+from eir.interview import interview_context
 from eir.store import Conflict, NotFound, Store, now
 
 
@@ -97,15 +98,19 @@ class FeatureStore:
     def workspace_context(self, venture_id: str) -> dict:
         """Only confirmed current state; <=1600 serialized characters, never Profile."""
         workspace = self.get(venture_id)
-        if workspace.goal is None:
-            return {}
-        plans = [plan for plan in workspace.plans if plan.status == "approved"]
 
         def short(value: str, budget: int) -> str:
             value = value[:budget]
             while len(json.dumps(value, ensure_ascii=True)) > budget:
                 value = value[:-1]
             return value
+
+        intake = interview_context(workspace.interview)
+        if intake:
+            intake["interview"]["excerpt"] = short(intake["interview"]["excerpt"], 160)
+        if workspace.goal is None:
+            return intake
+        plans = [plan for plan in workspace.plans if plan.status == "approved"]
 
         context: dict = {
             "revision": workspace.revision,
@@ -224,6 +229,7 @@ class FeatureStore:
                 "completed": focus.completed_count,
                 "remaining": focus.target_count - focus.completed_count,
             }
+        context.update(intake)
         # Reserve space for omission metadata even at the boundary.
         while len(json.dumps(context, ensure_ascii=True)) > 1600 and context["tasks"]:
             context["tasks"].pop()
@@ -260,4 +266,13 @@ class FeatureStore:
                     for field in ("basis", "limitations", "results", "learnings"):
                         context[key].pop(field, None)
                     context[key]["partial"] = True
+        if intake:
+            # Keep task counts and observation caveats even for long Unicode answers.
+            for key in ("excerpt", "counts", "last_field", "status", "next"):
+                if len(json.dumps(context)) <= 1600:
+                    break
+                context["interview"].pop(key, None)
+                context["partial"] = True
+            if len(json.dumps(context)) > 1600:
+                context.pop("interview")
         return context
